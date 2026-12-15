@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Common Ground | Community Mapping</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <!-- Leaflet Map CSS -->
+    <link rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+</head>
+
+<body>
+
+<header>
+    <h2>🌍 Common Ground</h2>
+    <p>Community Asset & Youth Mapping</p>
+</header>
+
+<main>
+
+    <!-- Welcome Section -->
+    <section class="welcome">
+        <h1>Explore Your Community</h1>
+        <p>
+            Discover nearby community resources,
+            facilities and opportunities.
+        </p>
+    </section>
+
+    <!-- Centre Setup -->
+    <section class="panel">
+        <h2>📍 Set Your Centre</h2>
+
+        <label for="centre">Enter your location</label>
+
+        <input
+            type="text"
+            id="centre"
+            placeholder="Example: Bengaluru">
+
+        <label for="radius">Select Search Radius</label>
+
+        <select id="radius">
+            <option value="2">2 km</option>
+            <option value="5" selected>5 km</option>
+            <option value="10">10 km</option>
+            <option value="20">20 km</option>
+        </select>
+
+        <button id="setCentreBtn" onclick="setCentre()">
+            Find Nearby Resources
+        </button>
+
+        <button class="location-btn"
+        onclick="useMyLocation()">
+            📍 Use My Current Location
+        </button>
+
+        <p id="centreResult">
+            No centre selected yet.
+        </p>
+    </section>
+
+    <!-- Map Section -->
+    <section class="panel">
+        <h2>🗺️ Community Resource Map</h2>
+
+        <p class="small-text">
+            Explore resources around your selected centre.
+        </p>
+
+        <div id="liveMap"></div>
+
+        <p id="mapStatus">
+            Enter a location to find nearby resources.
+        </p>
+    </section>
+
+    <!-- Resource Search -->
+    <section class="panel">
+        <h2>🔍 Find a Resource</h2>
+
+        <label for="search">
+            Search by name or location
+        </label>
+
+        <input
+            type="text"
+            id="search"
+            placeholder="Example: Library, Hospital..."
+            oninput="showResources()">
+
+        <label for="category">
+            Filter by Type
+        </label>
+
+        <select id="category" onchange="showResources()">
+            <option value="All">All Resources</option>
+            <option value="Education">Education</option>
+            <option value="Health">Health</option>
+            <option value="Library">Library</option>
+            <option value="Youth Centre">Youth Centre</option>
+            <option value="Recreation">Recreation</option>
+        </select>
+
+        <button class="clear" onclick="clearFilters()">
+            Clear Filters
+        </button>
+
+        <p id="resultCount">No resources loaded.</p>
+
+        <div id="results">
+            <p>Search for a location to see resources.</p>
+        </div>
+    </section>
+
+    <!-- Resource Details -->
+    <section class="panel" id="details">
+        <h2>📋 Resource Details</h2>
+        <p>Select a resource to view its details.</p>
+    </section>
+
+</main>
+
+<footer>
+    <p>© 2026 Common Ground</p>
+    <p>Community Asset & Youth Mapping Project</p>
+    <p>Map data © OpenStreetMap contributors</p>
+</footer>
+
+<!-- Leaflet Map JavaScript -->
+<script
+src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js">
+</script>
+
+<script src="script.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,213 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f3f6fa;
+    color: #263247;
+    line-height: 1.5;
+}
+
+header {
+    background: #263b57;
+    color: white;
+    text-align: center;
+    padding: 24px 15px;
+}
+
+header h2 {
+    margin-bottom: 5px;
+}
+
+main {
+    width: 92%;
+    max-width: 850px;
+    margin: 22px auto;
+}
+
+.welcome {
+    background: #dcece8;
+    padding: 30px 22px;
+    border-radius: 12px;
+    margin-bottom: 20px;
+}
+
+.welcome h1 {
+    color: #24594f;
+    margin-bottom: 10px;
+}
+
+.panel {
+    background: white;
+    padding: 22px;
+    margin-bottom: 20px;
+    border-radius: 12px;
+    box-shadow: 0 2px 9px #00000012;
+}
+
+.panel h2 {
+    margin-bottom: 14px;
+    color: #263b57;
+}
+
+label {
+    display: block;
+    margin: 14px 0 7px;
+    font-weight: bold;
+}
+
+input, select {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ccd3dc;
+    border-radius: 7px;
+    font-size: 16px;
+    background: white;
+    color: #263247;
+}
+
+input:focus, select:focus {
+    outline: 2px solid #80b8ad;
+    border-color: #287b70;
+}
+
+button {
+    background: #287b70;
+    color: white;
+    border: none;
+    padding: 12px 18px;
+    margin-top: 14px;
+    border-radius: 7px;
+    cursor: pointer;
+    font-size: 15px;
+    font-weight: bold;
+}
+
+button:hover {
+    background: #1d5e55;
+}
+
+button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.location-btn {
+    background: #426b91;
+    margin-left: 5px;
+}
+
+.location-btn:hover {
+    background: #315477;
+}
+
+.clear {
+    background: #64748b;
+    margin-bottom: 12px;
+}
+
+.clear:hover {
+    background: #475569;
+}
+
+#centreResult {
+    margin-top: 14px;
+    color: #287b70;
+    font-weight: bold;
+}
+
+.small-text {
+    color: #64748b;
+    font-size: 14px;
+}
+
+#liveMap {
+    width: 100%;
+    height: 350px;
+    margin-top: 15px;
+    border-radius: 10px;
+    z-index: 1;
+}
+
+#mapStatus {
+    margin-top: 12px;
+    color: #287b70;
+    font-size: 14px;
+}
+
+#resultCount {
+    margin: 10px 0;
+    font-weight: bold;
+    color: #287b70;
+}
+
+.resource {
+    border: 1px solid #dce2e8;
+    padding: 15px;
+    margin-top: 12px;
+    border-radius: 9px;
+    background: #ffffff;
+}
+
+.resource h3 {
+    color: #263b57;
+    margin-bottom: 7px;
+}
+
+.resource p {
+    margin: 5px 0;
+    color: #64748b;
+    font-size: 14px;
+}
+
+.resource button {
+    margin-top: 9px;
+}
+
+#details {
+    border-left: 5px solid #287b70;
+}
+
+#details p {
+    margin-top: 8px;
+}
+
+footer {
+    background: #263b57;
+    color: white;
+    text-align: center;
+    padding: 20px 12px;
+    font-size: 13px;
+}
+
+@media (max-width: 600px) {
+    main {
+        width: 94%;
+        margin: 13px auto;
+    }
+
+    .welcome {
+        padding: 22px 16px;
+    }
+
+    .panel {
+        padding: 16px;
+    }
+
+    #liveMap {
+        height: 280px;
+    }
+
+    button {
+        width: 100%;
+        min-height: 44px;
+        margin-left: 0;
+    }
+
+    .resource button {
+        width: 100%;
+    }
+}
