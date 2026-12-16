@@ -1,6 +1,7 @@
 // ==========================================
 // COMMON GROUND
 // Community Asset & Youth Mapping
+// (Prototype version: uses SIMULATED resource records)
 // ==========================================
 
 let resources = [];
@@ -8,7 +9,7 @@ let selectedCentre = "";
 let centreCoordinates = null;
 let selectedRadius = 5;
 
-// MAP SETUP
+// MAP SETUP (OpenStreetMap is used only as the background map tiles)
 const liveMap = L.map("liveMap").setView([12.9716, 77.5946], 12);
 
 L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
@@ -17,6 +18,38 @@ L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
 
 let resourceMarkers = L.layerGroup().addTo(liveMap);
 let centreMarker = null;
+
+
+// ==========================================
+// SIMULATED RESOURCE RECORDS
+// Positions are offsets (km) from the selected centre,
+// so the simulated records appear around ANY centre.
+// dN = km north (+) / south (-), dE = km east (+) / west (-)
+// ==========================================
+const SIMULATED_RESOURCES = [
+    { id: "SIM-001", name: "Simulated City Health Clinic",        category: "Health",       type: "clinic",           dN: 0.6,  dE: 0.8,  location: "Simulated Ward 1" },
+    { id: "SIM-002", name: "Simulated Community Hospital",        category: "Health",       type: "hospital",         dN: -1.8, dE: 1.2,  location: "Simulated Ward 2" },
+    { id: "SIM-003", name: "Simulated Family Pharmacy",           category: "Health",       type: "pharmacy",         dN: 2.4,  dE: -1.1, location: "Simulated Ward 3" },
+    { id: "SIM-004", name: "Simulated Wellness Doctors Centre",   category: "Health",       type: "doctors",          dN: -3.5, dE: -2.2, location: "Simulated Ward 4" },
+    { id: "SIM-005", name: "Simulated Public Library",            category: "Library",      type: "library",          dN: 1.1,  dE: -0.9, location: "Simulated Ward 1" },
+    { id: "SIM-006", name: "Simulated Reading Room",              category: "Library",      type: "library",          dN: -2.7, dE: 3.1,  location: "Simulated Ward 5" },
+    { id: "SIM-007", name: "Simulated Government School",         category: "Education",    type: "school",           dN: 0.3,  dE: -1.6, location: "Simulated Ward 2" },
+    { id: "SIM-008", name: "Simulated Junior College",            category: "Education",    type: "college",          dN: 3.2,  dE: 2.0,  location: "Simulated Ward 6" },
+    { id: "SIM-009", name: "Simulated Skills University",         category: "Education",    type: "university",       dN: -4.1, dE: 1.9,  location: "Simulated Ward 7" },
+    { id: "SIM-010", name: "Simulated Primary School",            category: "Education",    type: "school",           dN: 1.9,  dE: 3.4,  location: "Simulated Ward 3" },
+    { id: "SIM-011", name: "Simulated Central Park",              category: "Recreation",   type: "park",             dN: -0.9, dE: -0.7, location: "Simulated Ward 1" },
+    { id: "SIM-012", name: "Simulated Sports Centre",             category: "Recreation",   type: "sports_centre",    dN: 2.8,  dE: -3.0, location: "Simulated Ward 4" },
+    { id: "SIM-013", name: "Simulated Football Pitch",            category: "Recreation",   type: "pitch",            dN: -3.0, dE: 4.0,  location: "Simulated Ward 8" },
+    { id: "SIM-014", name: "Simulated Lakeside Park",             category: "Recreation",   type: "park",             dN: 4.3,  dE: 0.5,  location: "Simulated Ward 6" },
+    { id: "SIM-015", name: "Simulated Youth Centre",              category: "Youth Centre", type: "youth_centre",     dN: 0.2,  dE: 2.1,  location: "Simulated Ward 2" },
+    { id: "SIM-016", name: "Simulated Community Centre",          category: "Youth Centre", type: "community_centre", dN: -1.4, dE: -2.5, location: "Simulated Ward 3" },
+    { id: "SIM-017", name: "Simulated Youth Skills Hub",          category: "Youth Centre", type: "youth_centre",     dN: 3.9,  dE: -3.6, location: "Simulated Ward 7" },
+    { id: "SIM-018", name: "Simulated Neighbourhood Hall",        category: "Youth Centre", type: "community_centre", dN: -4.4, dE: -0.8, location: "Simulated Ward 8" },
+    { id: "SIM-019", name: "Simulated Eye & Dental Clinic",       category: "Health",       type: "clinic",           dN: 5.6,  dE: 2.7,  location: "Simulated Ward 9" },
+    { id: "SIM-020", name: "Simulated Open Library Corner",       category: "Library",      type: "library",          dN: -6.2, dE: -3.3, location: "Simulated Ward 9" },
+    { id: "SIM-021", name: "Simulated District Hospital",         category: "Health",       type: "hospital",         dN: 7.0,  dE: -4.5, location: "Simulated Ward 10" },
+    { id: "SIM-022", name: "Simulated Regional Sports Complex",   category: "Recreation",   type: "sports_centre",    dN: -7.5, dE: 5.0,  location: "Simulated Ward 10" }
+];
 
 
 // DISTANCE CALCULATION
@@ -36,33 +69,6 @@ function calculateDistance(lat1, lon1, lat2, lon2) {
         Math.sqrt(a),
         Math.sqrt(1 - a)
     );
-}
-
-
-// RESOURCE CATEGORY
-function getCategory(tags) {
-    if (tags.amenity === "library") return "Library";
-
-    if (["school", "college", "university"].includes(tags.amenity)) {
-        return "Education";
-    }
-
-    if (["hospital", "clinic", "doctors", "pharmacy"].includes(tags.amenity)) {
-        return "Health";
-    }
-
-    if (["park", "sports_centre", "pitch"].includes(tags.leisure)) {
-        return "Recreation";
-    }
-
-    if (
-        tags.amenity === "community_centre" ||
-        tags.social_facility === "youth_centre"
-    ) {
-        return "Youth Centre";
-    }
-
-    return "Other";
 }
 
 
@@ -96,24 +102,42 @@ async function setCentre() {
     button.disabled = true;
 
     try {
-        const url =
-            "https://nominatim.openstreetmap.org/search?format=json&limit=1&q=" +
-            encodeURIComponent(place);
+        let lat;
+        let lon;
 
-        const response = await fetch(url);
+        try {
+            // Geocoding is only used to place the centre on the map.
+            const url =
+                "https://nominatim.openstreetmap.org/search?format=json&limit=1&q=" +
+                encodeURIComponent(place);
 
-        if (!response.ok) {
-            throw new Error("Location service error: " + response.status);
+            const response = await fetch(url);
+
+            if (!response.ok) {
+                throw new Error("Location service error: " + response.status);
+            }
+
+            const data = await response.json();
+
+            if (!data.length) {
+                throw new Error("Location not found.");
+            }
+
+            lat = Number(data[0].lat);
+            lon = Number(data[0].lon);
+
+        } catch (geoError) {
+            console.error("Location error:", geoError);
+
+            // Prototype fallback so testing still works if the service fails.
+            if (place.toLowerCase().includes("bengaluru") ||
+                place.toLowerCase().includes("bangalore")) {
+                lat = 12.9716;
+                lon = 77.5946;
+            } else {
+                throw geoError;
+            }
         }
-
-        const data = await response.json();
-
-        if (!data.length) {
-            throw new Error("Location not found.");
-        }
-
-        const lat = Number(data[0].lat);
-        const lon = Number(data[0].lon);
 
         selectedCentre = place;
         centreCoordinates = { lat, lon };
@@ -133,7 +157,7 @@ async function setCentre() {
 }
 
 
-// FIND NEARBY RESOURCES
+// FIND NEARBY RESOURCES (simulated records)
 async function findNearby(lat, lon) {
     const status = document.getElementById("mapStatus");
 
@@ -155,119 +179,56 @@ async function findNearby(lat, lon) {
         .bindPopup("Your Selected Centre")
         .openPopup();
 
-    const radius = selectedRadius * 1000;
+    const kmPerDegLat = 111.32;
+    const kmPerDegLon = 111.32 * Math.cos(lat * Math.PI / 180);
 
-    const query = `
-    [out:json][timeout:40];
-    (
-        nwr(around:${radius},${lat},${lon})
-        [amenity~"school|college|university|hospital|clinic|doctors|pharmacy|library|community_centre"];
+    SIMULATED_RESOURCES.forEach(record => {
+        const placeLat = lat + record.dN / kmPerDegLat;
+        const placeLon = lon + record.dE / kmPerDegLon;
 
-        nwr(around:${radius},${lat},${lon})
-        [leisure~"park|sports_centre|pitch"];
+        const distance = calculateDistance(lat, lon, placeLat, placeLon);
 
-        nwr(around:${radius},${lat},${lon})
-        [social_facility=youth_centre];
-    );
-    out center tags;
-    `;
+        if (distance > selectedRadius) return;
 
-    // Try two public Overpass endpoints.
-    const servers = [
-        "https://ovp.dresel.systems/api-as/interpreter",
-        "https://overpass-api.de/api/interpreter"
-    ];
-
-    let data = null;
-    let lastError = null;
-
-    for (const server of servers) {
-        try {
-            const response = await fetch(server, {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/x-www-form-urlencoded"
-                },
-                body: "data=" + encodeURIComponent(query)
-            });
-
-            if (!response.ok) {
-                throw new Error("Server returned " + response.status);
-            }
-
-            data = await response.json();
-            break;
-
-        } catch (error) {
-            console.error("Overpass server failed:", server, error);
-            lastError = error;
-        }
-    }
-
-    if (!data) {
-        status.textContent =
-            "Resource service unavailable. Please try again later.";
-        console.error("All resource servers failed:", lastError);
-        return;
-    }
-
-    try {
-        data.elements.forEach(place => {
-            const tags = place.tags || {};
-
-            const placeLat = place.lat ?? place.center?.lat;
-            const placeLon = place.lon ?? place.center?.lon;
-
-            if (placeLat == null || placeLon == null) return;
-
-            const distance = calculateDistance(
-                lat, lon, placeLat, placeLon
-            );
-
-            resources.push({
-                name: tags.name || "Unnamed Resource",
-                category: getCategory(tags),
-                location:
-                    tags["addr:suburb"] ||
-                    tags["addr:city"] ||
-                    tags["addr:street"] ||
-                    "Address not available",
-                description:
-                    tags.description ||
-                    "Community facility listed on OpenStreetMap.",
-                distance,
-                lat: placeLat,
-                lon: placeLon,
-                type: tags.amenity || tags.leisure || "Community resource"
-            });
+        resources.push({
+            id: record.id,
+            name: record.name,
+            category: record.category,
+            location: record.location,
+            description:
+                "Simulated record created for prototype testing. " +
+                "Not a real facility.",
+            distance,
+            lat: placeLat,
+            lon: placeLon,
+            type: record.type,
+            label: "Simulated"
         });
+    });
 
-        resources.forEach((resource, index) => {
-            const marker = L.marker([resource.lat, resource.lon]);
+    resources.sort((a, b) => a.distance - b.distance);
 
-            marker.bindPopup(`
-                <strong>${escapeHTML(resource.name)}</strong><br>
-                ${escapeHTML(resource.category)}<br>
-                ${resource.distance.toFixed(2)} km away
-            `);
+    resources.forEach((resource, index) => {
+        const marker = L.marker([resource.lat, resource.lon]);
 
-            marker.on("click", () => viewDetails(index));
+        marker.bindPopup(`
+            <strong>${escapeHTML(resource.name)}</strong><br>
+            ${escapeHTML(resource.category)} (${escapeHTML(resource.label)})<br>
+            ${resource.distance.toFixed(2)} km away
+        `);
 
-            resourceMarkers.addLayer(marker);
-        });
+        marker.on("click", () => viewDetails(index));
 
-        showResources();
+        resourceMarkers.addLayer(marker);
+    });
 
-        status.textContent =
-            resources.length +
-            " mapped resources found within " +
-            selectedRadius +
-            " km. Map data may be incomplete.";
+    showResources();
 
-    } catch (error) {
-        console.error("Resource processing error:", error);
-        status.textContent = "Unable to process resource data.";
-    }
+    status.textContent =
+        resources.length +
+        " simulated resources found within " +
+        selectedRadius +
+        " km. These are simulated records for prototype testing.";
 }
 
 
@@ -304,6 +265,7 @@ function showResources() {
         return `
             <div class="resource">
                 <h3>${escapeHTML(resource.name)}</h3>
+                <p><strong>${escapeHTML(resource.label)}</strong> record (${escapeHTML(resource.id)})</p>
                 <p>Category: ${escapeHTML(resource.category)}</p>
                 <p>Location: ${escapeHTML(resource.location)}</p>
                 <p>Distance: ${resource.distance.toFixed(2)} km</p>
@@ -327,11 +289,12 @@ function viewDetails(index) {
     details.innerHTML = `
         <h2>📋 Resource Details</h2>
         <h3>${escapeHTML(resource.name)}</h3>
+        <p><strong>Label:</strong> ${escapeHTML(resource.label)} (${escapeHTML(resource.id)})</p>
         <p><strong>Category:</strong> ${escapeHTML(resource.category)}</p>
         <p><strong>Location:</strong> ${escapeHTML(resource.location)}</p>
         <p><strong>Description:</strong> ${escapeHTML(resource.description)}</p>
         <p><strong>Distance:</strong> ${resource.distance.toFixed(2)} km</p>
-        <p><strong>Data Source:</strong> OpenStreetMap</p>
+        <p><strong>Data Source:</strong> Simulated team prototype records</p>
     `;
 
     details.scrollIntoView({ behavior: "smooth" });
