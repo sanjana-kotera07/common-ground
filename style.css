@@ -211,3 +211,10 @@ footer {
         width: 100%;
     }
 }
+
+/* Main journey */
+.steps { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.steps a { background: white; color: #24594f; border: 1px solid #287b70; border-radius: 16px; padding: 7px 12px; font-size: 14px; text-decoration: none; }
+.count-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0 12px; }
+.message { margin-top: 10px; color: #287b70; font-weight: bold; }
+.list { padding-left: 20px; margin-bottom: 10px; }
