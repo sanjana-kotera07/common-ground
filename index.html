@@ -11,6 +11,15 @@
     <!-- Leaflet Map CSS -->
     <link rel="stylesheet"
     href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+    <style>
+        .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 12px; }
+        .chip { padding: 8px 12px; border-radius: 16px; font-size: 14px; font-weight: bold; }
+        .chip-yes { background: #dcece8; color: #24594f; }
+        .chip-gap { background: #eef0f3; color: #475569; border: 1px dashed #94a3b8; }
+        .gap-label { margin-top: 12px; font-weight: bold; color: #263b57; }
+        #gapResults p { margin-top: 8px; }
+    </style>
 </head>
 
 <body>
@@ -94,7 +103,7 @@
         <input
             type="text"
             id="search"
-            placeholder="Example: Library, Hospital..."
+            placeholder="Example: Library, Training..."
             oninput="showResources()">
 
         <label for="category">
@@ -108,6 +117,10 @@
             <option value="Library">Library</option>
             <option value="Youth Centre">Youth Centre</option>
             <option value="Recreation">Recreation</option>
+            <option value="Life Skills">Life Skills</option>
+            <option value="Vocational Training">Vocational Training</option>
+            <option value="Internship">Internship</option>
+            <option value="Employment">Employment</option>
         </select>
 
         <button class="clear" onclick="clearFilters()">
@@ -119,6 +132,28 @@
         <div id="results">
             <p>Search for a location to see resources.</p>
         </div>
+    </section>
+
+    <!-- Reach Gaps -->
+    <section class="panel" id="gaps">
+        <h2>🧭 Opportunity Reach Gaps</h2>
+
+        <p class="small-text">
+            See which sample wards have a recorded programme for an
+            opportunity type, and which have no record.
+        </p>
+
+        <label for="gapType">Opportunity type</label>
+
+        <select id="gapType" onchange="showGaps()">
+            <option value="Education">Education</option>
+            <option value="Life Skills">Life Skills</option>
+            <option value="Vocational Training">Vocational Training</option>
+            <option value="Internship">Internship</option>
+            <option value="Employment">Employment</option>
+        </select>
+
+        <div id="gapResults"></div>
     </section>
 
     <!-- Resource Details -->
