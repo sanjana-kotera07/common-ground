@@ -418,7 +418,8 @@ function showGaps() {
 
     const chips = list => list.map(w => {
         const count = records.filter(r => r.location === w).length;
-        const label = count ? w.replace("Simulated ", "") + " (" + count + ")" : w.replace("Simulated ", "");
+        let label = count ? w.replace("Simulated ", "") + " (" + count + ")" : w.replace("Simulated ", "");
+        if (youthCounts[w] !== undefined) label += " · " + youthCounts[w] + " youth";
         return '<span class="chip ' + (count ? "chip-yes" : "chip-gap") + '">' + escapeHTML(label) + "</span>";
     }).join("");
 
@@ -434,10 +435,29 @@ function showGaps() {
             "</strong> have no recorded reach.</p>";
     }
 
+    // Opportunities recorded for this type
+    const opportunities = records.length
+        ? '<p class="gap-label">Recorded opportunities</p><ul class="list">' +
+          records.map(r => "<li>" + escapeHTML(r.name) + " (" + escapeHTML(r.location) + ")</li>").join("") +
+          "</ul>"
+        : "";
+
+    // Gap wards, largest youth count first
+    const followButtons = [...gapWards]
+        .sort((a, b) => (youthCounts[b] || 0) - (youthCounts[a] || 0))
+        .map(w =>
+            '<button type="button" onclick="startFollowUp(\'' + w + "', '" + type + '\')">Follow up: ' +
+            escapeHTML(w.replace("Simulated ", "")) +
+            (youthCounts[w] !== undefined ? " (" + youthCounts[w] + " youth)" : "") +
+            "</button>")
+        .join("");
+
     output.innerHTML =
         summary +
         (recordedWards.length ? '<p class="gap-label">Recorded reach</p><div class="chips">' + chips(recordedWards) + "</div>" : "") +
         (gapWards.length ? '<p class="gap-label">No record found</p><div class="chips">' + chips(gapWards) + "</div>" : "") +
+        opportunities +
+        (followButtons ? '<p class="gap-label">Plan a partnership</p><div class="chips">' + followButtons + "</div>" : "") +
         '<p class="small-text">Based on simulated sample records only. ' +
         '"No record found" does not mean that no programme exists.</p>';
 }
@@ -447,6 +467,41 @@ function showGapsForType(type) {
     showGaps();
 }
 
-// INITIAL DISPLAY
-showResources();
-showGaps();
+// ==========================================
+// MAIN JOURNEY: sample centre, add/update,
+// youth counts and partnership follow-up
+// ==========================================
+const STORE_KEY = "commonGroundPrototype";
+const ORIGINAL_RESOURCES = SIMULATED_RESOURCES.map(r => ({ ...r }));
+let youthCounts = {};
+let followUps = [];
+
+// Saved in this browser only
+function loadData() {
+    try {
+        const data = JSON.parse(localStorage.getItem(STORE_KEY));
+        if (!data) return;
+        SIMULATED_RESOURCES.splice(0, SIMULATED_RESOURCES.length, ...data.records);
+        youthCounts = data.youthCounts || {};
+        followUps = data.followUps || [];
+    } catch (error) {
+        console.warn("Saved data could not be read:", error);
+    }
+}
+
+function storeData() {
+    try {
+        localStorage.setItem(STORE_KEY, JSON.stringify({
+            records: SIMULATED_RESOURCES, youthCounts, followUps
+        }));
+    } catch (error) {
+        console.warn("Data could not be saved:", error);
+    }
+}
+
+function simulatedName(text) {
+    return /^simulated\b/i.test(text) ? text : "Simulated " + text;
+}
+
+function setOptions(id, values) {
+    document.getElementById(id).in
