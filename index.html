@@ -31,6 +31,15 @@
 
 <main>
 
+    <nav class="steps">
+        <a href="#start">1. Centre</a>
+        <a href="#find">2. Resources</a>
+        <a href="#manage">3. Add / Update</a>
+        <a href="#youth">4. Youth Counts</a>
+        <a href="#gaps">5. Gaps</a>
+        <a href="#followup">6. Follow-up</a>
+    </nav>
+
     <!-- Welcome Section -->
     <section class="welcome">
         <h1>Explore Your Community</h1>
@@ -44,8 +53,10 @@
     </section>
 
     <!-- Centre Setup -->
-    <section class="panel">
+    <section class="panel" id="start">
         <h2>📍 Set Your Centre</h2>
+
+        <button onclick="openSampleCentre()">Open Sample Centre</button>
 
         <label for="centre">Enter your location</label>
 
@@ -93,7 +104,7 @@
     </section>
 
     <!-- Resource Search -->
-    <section class="panel">
+    <section class="panel" id="find">
         <h2>🔍 Find a Resource</h2>
 
         <label for="search">
@@ -134,6 +145,44 @@
         </div>
     </section>
 
+    <!-- Add or Update a Resource -->
+    <section class="panel" id="manage">
+        <h2>✏️ Add or Update a Resource</h2>
+        <p class="small-text">Use made-up entries only.</p>
+
+        <form onsubmit="saveResource(event)">
+            <label for="editId">Record</label>
+            <select id="editId" onchange="fillResourceForm()"></select>
+
+            <label for="resName">Resource name</label>
+            <input type="text" id="resName" required maxlength="60"
+                placeholder="Example: Coding Club">
+
+            <label for="resCategory">Type</label>
+            <select id="resCategory"></select>
+
+            <label for="resWard">Sample ward</label>
+            <select id="resWard"></select>
+
+            <button type="submit">Save Resource</button>
+        </form>
+        <p id="resMessage" class="message" role="status"></p>
+    </section>
+
+    <!-- Youth Counts -->
+    <section class="panel" id="youth">
+        <h2>👥 Area-level Youth Counts</h2>
+        <p class="small-text">
+            Enter a made-up total for each ward. Do not enter names or personal details.
+        </p>
+
+        <form onsubmit="saveYouthCounts(event)">
+            <div id="youthInputs" class="count-grid"></div>
+            <button type="submit">Save Counts and View Gaps</button>
+        </form>
+        <p id="youthMessage" class="message" role="status"></p>
+    </section>
+
     <!-- Reach Gaps -->
     <section class="panel" id="gaps">
         <h2>🧭 Opportunity Reach Gaps</h2>
@@ -154,6 +203,36 @@
         </select>
 
         <div id="gapResults"></div>
+    </section>
+
+    <!-- Partnership Follow-up -->
+    <section class="panel" id="followup">
+        <h2>🤝 Partnership Follow-up</h2>
+
+        <form onsubmit="saveFollowUp(event)">
+            <label for="fuWard">Sample ward</label>
+            <select id="fuWard"></select>
+
+            <label for="fuType">Opportunity type</label>
+            <select id="fuType"></select>
+
+            <label for="fuPartner">Simulated partner name</label>
+            <input type="text" id="fuPartner" required maxlength="60"
+                placeholder="Example: Skills Trust">
+
+            <label for="fuAction">Next step</label>
+            <input type="text" id="fuAction" required maxlength="120"
+                placeholder="Example: Ask about a weekend batch">
+
+            <label for="fuDate">Follow-up date</label>
+            <input type="date" id="fuDate" required>
+
+            <button type="submit">Record Follow-up</button>
+        </form>
+        <p id="fuMessage" class="message" role="status"></p>
+        <div id="followUpList"></div>
+
+        <button class="clear" onclick="resetSampleData()">Reset Sample Data</button>
     </section>
 
     <!-- Resource Details -->
