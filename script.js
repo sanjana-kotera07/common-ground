@@ -48,7 +48,15 @@ const SIMULATED_RESOURCES = [
     { id: "SIM-019", name: "Simulated Eye & Dental Clinic",       category: "Health",       type: "clinic",           dN: 5.6,  dE: 2.7,  location: "Simulated Ward 9" },
     { id: "SIM-020", name: "Simulated Open Library Corner",       category: "Library",      type: "library",          dN: -6.2, dE: -3.3, location: "Simulated Ward 9" },
     { id: "SIM-021", name: "Simulated District Hospital",         category: "Health",       type: "hospital",         dN: 7.0,  dE: -4.5, location: "Simulated Ward 10" },
-    { id: "SIM-022", name: "Simulated Regional Sports Complex",   category: "Recreation",   type: "sports_centre",    dN: -7.5, dE: 5.0,  location: "Simulated Ward 10" }
+    { id: "SIM-022", name: "Simulated Regional Sports Complex",   category: "Recreation",   type: "sports_centre",    dN: -7.5, dE: 5.0,  location: "Simulated Ward 10" },
+    // Opportunity records (life skills, vocational training, employment)
+    { id: "SIM-023", name: "Simulated Life Skills Workshop",      category: "Life Skills",         type: "workshop",   dN: 1.3,  dE: -0.4, location: "Simulated Ward 1" },
+    { id: "SIM-024", name: "Simulated Youth Life Skills Circle",  category: "Life Skills",         type: "workshop",   dN: -2.0, dE: 2.6,  location: "Simulated Ward 5" },
+    { id: "SIM-025", name: "Simulated Skills Training Institute", category: "Vocational Training", type: "training",   dN: 2.2,  dE: 1.5,  location: "Simulated Ward 6" },
+    { id: "SIM-026", name: "Simulated Trades Training Centre",    category: "Vocational Training", type: "training",   dN: -1.1, dE: -3.2, location: "Simulated Ward 3" },
+    { id: "SIM-027", name: "Simulated Job Placement Office",      category: "Employment",          type: "employment", dN: 0.9,  dE: 3.0,  location: "Simulated Ward 2" },
+    { id: "SIM-028", name: "Simulated Community Jobs Hub",        category: "Employment",          type: "employment", dN: -3.8, dE: 2.5,  location: "Simulated Ward 7" },
+    { id: "SIM-029", name: "Simulated Vocational Academy",        category: "Vocational Training", type: "training",   dN: 6.0,  dE: -1.0, location: "Simulated Ward 9" }
 ];
 
 
@@ -255,7 +263,15 @@ function showResources() {
         results.length + " resources found";
 
     if (results.length === 0) {
-        output.innerHTML = "<p>No matching resources found.</p>";
+        if (resources.length > 0 && category !== "All") {
+            output.innerHTML =
+                "<p><strong>No record found</strong> for " + escapeHTML(category) +
+                " in this search area.</p>" +
+                "<p class=\"small-text\">This only means the sample records have none here. " +
+                "It does not mean none exists.</p>";
+        } else {
+            output.innerHTML = "<p>No matching resources found.</p>";
+        }
         return;
     }
 
@@ -371,5 +387,66 @@ document.getElementById("radius").addEventListener("change", async function () {
 });
 
 
+
+// ==========================================
+// REACH GAPS VIEW
+// Uses the simulated records only. "No record found" means the
+// sample data has nothing there, NOT that no programme exists.
+// ==========================================
+const OPPORTUNITY_TYPES = [
+    "Education",
+    "Life Skills",
+    "Vocational Training",
+    "Internship",
+    "Employment"
+];
+
+function getSampleWards() {
+    const names = [...new Set(SIMULATED_RESOURCES.map(r => r.location))];
+    return names.sort((a, b) => parseInt(a.replace(/\D/g, "")) - parseInt(b.replace(/\D/g, "")));
+}
+
+function showGaps() {
+    const type = document.getElementById("gapType").value;
+    const output = document.getElementById("gapResults");
+
+    const wards = getSampleWards();
+    const records = SIMULATED_RESOURCES.filter(r => r.category === type);
+
+    const recordedWards = wards.filter(w => records.some(r => r.location === w));
+    const gapWards = wards.filter(w => !recordedWards.includes(w));
+
+    const chips = list => list.map(w => {
+        const count = records.filter(r => r.location === w).length;
+        const label = count ? w.replace("Simulated ", "") + " (" + count + ")" : w.replace("Simulated ", "");
+        return '<span class="chip ' + (count ? "chip-yes" : "chip-gap") + '">' + escapeHTML(label) + "</span>";
+    }).join("");
+
+    let summary;
+    if (records.length === 0) {
+        summary =
+            "<p><strong>No record found</strong> for " + escapeHTML(type) +
+            " in any of the " + wards.length + " sample wards.</p>";
+    } else {
+        summary =
+            "<p>" + escapeHTML(type) + ": recorded in <strong>" + recordedWards.length +
+            "</strong> of " + wards.length + " sample wards; <strong>" + gapWards.length +
+            "</strong> have no recorded reach.</p>";
+    }
+
+    output.innerHTML =
+        summary +
+        (recordedWards.length ? '<p class="gap-label">Recorded reach</p><div class="chips">' + chips(recordedWards) + "</div>" : "") +
+        (gapWards.length ? '<p class="gap-label">No record found</p><div class="chips">' + chips(gapWards) + "</div>" : "") +
+        '<p class="small-text">Based on simulated sample records only. ' +
+        '"No record found" does not mean that no programme exists.</p>';
+}
+
+function showGapsForType(type) {
+    document.getElementById("gapType").value = type;
+    showGaps();
+}
+
 // INITIAL DISPLAY
 showResources();
+showGaps();
